@@ -225,3 +225,5 @@ __marimo__/
 /run_simulation/results/
 /run_simulation/Simulation_Logs/
 /run_simulation/inputs/LPG_Result/
+/simulation_cache/
+/logs/
