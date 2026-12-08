@@ -221,7 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
-/logs/
+/HiSim_MassSimulation_Interface/logs/
 /run_simulation/results/
 /run_simulation/Simulation_Logs/
 /run_simulation/inputs/LPG_Result/

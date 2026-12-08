@@ -1,4 +1,4 @@
-from dataclasses import dataclass, fields, field
+from dataclasses import dataclass, fields
 from dataclasses_json import dataclass_json
 from typing import Optional, Any
 import shutil
@@ -12,16 +12,16 @@ from hisim.components.weather import WeatherDataSourceEnum
 from hisim.sim_repository_singleton import SingletonSimRepository, SingletonDictKeyEnum
 from hisim.postprocessingoptions import PostProcessingOptions
 from hisim import loadtypes
-from hisim import utils, log
+from hisim import utils
 from hisim.components.weather_data_import import WeatherDataImport
 from hisim.result_path_provider import ResultPathProviderSingleton, SortingOptionEnum
 from hisim.component import ConfigBase
 
-from Models.Gebaude import generic_building
+from HiSim_MassSimulation_Interface.Models.Gebaude import generic_building
 
 @dataclass_json
 @dataclass
-class BuildingSetup(ConfigBase):
+class DistrictSetup(ConfigBase):
     """Configuration for District."""
 
     def __setattr__(self, name, value):
@@ -46,7 +46,7 @@ class BuildingSetup(ConfigBase):
     def get_default(cls, building_name=loadtypes.DistrictNames.QUARTIER.value):
         """Get default BuildingPVConfig."""
 
-        return BuildingSetup(
+        return DistrictSetup(
             name="default",
             building_name=building_name,
             location_quartier="AACHEN",
@@ -59,7 +59,7 @@ class BuildingSetup(ConfigBase):
         )
 
 def setup_function(my_sim: Any, my_simulation_parameters: Optional[SimulationParameters] = None) -> None:  # noqa: too-many-statements
-    from Mass_Simulation.modular_config_parser import read_in_configs
+    from HiSim_MassSimulation_Interface.Mass_Simulation.modular_config_parser import read_in_configs
 
     config_filename = my_sim.my_module_config
 

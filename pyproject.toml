@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hisim-masssimulation-interface"
+version = "0.1.0"
+dependencies = [
+    "hisim @ git+https://github.com/Hoppe-J/HiSim_FORK.git@some-more-outputs",
+    "colorama",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["HiSim_MassSimulation_Interface*"]

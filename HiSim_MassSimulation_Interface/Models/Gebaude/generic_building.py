@@ -169,6 +169,7 @@ class Generic_Building_Config(ConfigBase):
 
     sh_storage_existing:bool
     sh_storage_volume_in_liter:float
+    sh_storage_ambient_temperature_in_celsius:float
     sh_storage_position: int
     sh_storage_heat_transfer_coefficient_in_watt_per_m2_per_kelvin:float
     sh_storage_heat_exchanger_is_present:bool
@@ -184,6 +185,7 @@ class Generic_Building_Config(ConfigBase):
     dhw_storage_freshwater_temperature: float
     dhw_storage_ww_temperature_demand: float
     dhw_storage_volume_in_liter: float
+    dhw_storage_ambient_temperature_in_celsius: float
     dhw_storage_heat_transfer_coefficient_in_watt_per_m2_per_kelvin: float
     dhw_storage_co2_footprint: float
     dhw_storage_cost: float
@@ -312,6 +314,7 @@ class Generic_Building_Config(ConfigBase):
 
     battery_existing:bool
     battery_capacity_generic_in_kilowatt_hour:float
+    battery_inverter_efficiency: float
     battery_c_rate: Optional[float]
     battery_inverter_power_generic_in_watt:float
     battery_system_id:str
@@ -465,6 +468,7 @@ class Generic_Building_Config(ConfigBase):
             heatpump_upper_temperature_offset_for_state_conditions_in_celsius=20,
             heatpump_lower_temperature_offset_for_state_conditions_in_celsius =5,
             sh_storage_volume_in_liter = 400,
+            sh_storage_ambient_temperature_in_celsius=17,
             sh_storage_position = 1,
             heatpump_with_domestic_hot_water_preparation=True,
             heatpump_passive_cooling_with_brine=False,
@@ -476,6 +480,7 @@ class Generic_Building_Config(ConfigBase):
             dhw_storage_freshwater_temperature = 10,
             dhw_storage_ww_temperature_demand = 65,
             dhw_storage_volume_in_liter = 300,
+            dhw_storage_ambient_temperature_in_celsius=17,
             dhw_storage_heat_transfer_coefficient_in_watt_per_m2_per_kelvin = 0.9,
             pv_power = 1000,
             pv_load_module_data = False,
@@ -492,6 +497,7 @@ class Generic_Building_Config(ConfigBase):
             pv_predictive = False,
             pv_predictive_control = False,
             battery_capacity_generic_in_kilowatt_hour = 10,
+            battery_inverter_efficiency=0.9,
             battery_c_rate = 0.5,
             battery_inverter_power_generic_in_watt = 10*0.5*1000,  #c.rate: hier 0.5 (*1000 von kW auf W)
             battery_system_id = "SG1",
@@ -803,6 +809,7 @@ class Generic_Building(cp.Component):
         self.sh_storage_existing = building_config.sh_storage_existing
         self.sh_storage_position = building_config.sh_storage_position
         self.sh_storage_volume_in_liter = building_config.sh_storage_volume_in_liter
+        self.sh_storage_ambient_temperature_in_celsius = building_config.sh_storage_ambient_temperature_in_celsius
         self.sh_storage_heat_transfer_coefficient_in_watt_per_m2_per_kelvin = building_config.sh_storage_heat_transfer_coefficient_in_watt_per_m2_per_kelvin
         self.sh_storage_heat_exchanger_is_present = building_config.sh_storage_heat_exchanger_is_present
 
@@ -811,6 +818,7 @@ class Generic_Building(cp.Component):
         self.freshwater_temperature = building_config.dhw_storage_freshwater_temperature
         self.ww_temperature_demand = building_config.dhw_storage_ww_temperature_demand
         self.dhw_storage_volume_in_liter = building_config.dhw_storage_volume_in_liter
+        self.dhw_storage_ambient_temperature_in_celsius = building_config.dhw_storage_ambient_temperature_in_celsius
         self.dhw_storage_heat_transfer_coefficient_in_watt_per_m2_per_kelvin = building_config.dhw_storage_heat_transfer_coefficient_in_watt_per_m2_per_kelvin
 
         # Parameter PV
@@ -833,6 +841,7 @@ class Generic_Building(cp.Component):
         # Parameter Battery
         self.battery_existing = building_config.battery_existing
         self.battery_capacity_generic_in_kilowatt_hour = building_config.battery_capacity_generic_in_kilowatt_hour
+        self.battery_inverter_efficiency = building_config.battery_inverter_efficiency
         self.battery_c_rate = building_config.battery_c_rate
         self.battery_inverter_power_generic_in_watt = building_config.battery_inverter_power_generic_in_watt
         self.battery_system_id = building_config.battery_system_id
@@ -1287,7 +1296,7 @@ class Generic_Building(cp.Component):
 
         if self.solar_thermal_collector_for_dhw_existing == True:
             # Build Solar Thermal Collector
-            
+
             my_solar_thermal_collector_controller_config = solar_thermal_system.SolarThermalSystemControllerConfig(
                 building_name=self.building_name,
                 name="SolarThermalSystemController",
@@ -1421,10 +1430,10 @@ class Generic_Building(cp.Component):
                 building_name=self.building_name,
                 name="SHStorage",
                 volume_heating_water_storage_in_liter=self.sh_storage_volume_in_liter,
+                ambient_temperature_in_celsius=self.sh_storage_ambient_temperature_in_celsius,
                 heat_transfer_coefficient_in_watt_per_m2_per_kelvin=self.sh_storage_heat_transfer_coefficient_in_watt_per_m2_per_kelvin,
                 heat_exchanger_is_present=self.sh_storage_heat_exchanger_is_present,
                 position_hot_water_storage_in_system=self.sh_storage_position,
-                ambient_temperature_in_celsius=17,
                 device_co2_footprint_in_kg=self.sh_storage_co2_footprint,
                 investment_costs_in_euro=self.sh_storage_cost,
                 lifetime_in_years=self.sh_storage_lifetime,
@@ -1451,8 +1460,8 @@ class Generic_Building(cp.Component):
             my_dhw_storage_config = simple_water_storage.SimpleDHWStorageConfig(
                 building_name=self.building_name,
                 name="DHWStorage",
-                ambient_temperature_in_celsius=17,
                 volume_heating_water_storage_in_liter=self.dhw_storage_volume_in_liter,
+                ambient_temperature_in_celsius=self.dhw_storage_ambient_temperature_in_celsius,
                 heat_transfer_coefficient_in_watt_per_m2_per_kelvin=self.dhw_storage_heat_transfer_coefficient_in_watt_per_m2_per_kelvin,
                 device_co2_footprint_in_kg=self.dhw_storage_co2_footprint,
                 investment_costs_in_euro=self.dhw_storage_cost,
@@ -1507,6 +1516,7 @@ class Generic_Building(cp.Component):
                 building_name=self.building_name,
                 name="Battery",
                 custom_battery_capacity_generic_in_kilowatt_hour=self.battery_capacity_generic_in_kilowatt_hour,
+                custom_inverter_efficiency=self.battery_inverter_efficiency,
                 custom_pv_inverter_power_generic_in_watt=self.battery_inverter_power_generic_in_watt,
                 source_weight=self.ems_source_weight_battery,
                 system_id=self.battery_system_id,   #: name of battery to search in database (bslib)

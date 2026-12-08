@@ -1,8 +1,8 @@
 from pathlib import Path
 import json
 
-from Mass_Simulation.simulator_mass_simulations import execute_parallel_simulations
-from Mass_Simulation.modular_config_parser import (
+from HiSim_MassSimulation_Interface.Mass_Simulation.simulator_mass_simulations import execute_parallel_simulations
+from HiSim_MassSimulation_Interface.Mass_Simulation.modular_config_parser import (
     read_in_configs,
 )
 
@@ -15,8 +15,9 @@ def main():
     config_list_paths = sorted(scenarios_for_simulations_dir.rglob("config_list.json"))
 
     all_configs = []
+    seen_config_names = set()
 
-    for config_list_path in config_list_paths:
+    for list_idx, config_list_path in enumerate(config_list_paths):
         with config_list_path.open("r", encoding="utf-8") as f:
             config_list_data = json.load(f)
         if isinstance(config_list_data, list):
@@ -28,10 +29,12 @@ def main():
 
         for d in entries:
             loaded = read_in_configs(d)
-            if isinstance(loaded, list):
-                all_configs.extend(loaded)
-            else:
-                all_configs.append(loaded)
+            loaded_items = loaded if isinstance(loaded, list) else [loaded]
+            for cfg in loaded_items:
+                if cfg.config_name in seen_config_names:
+                    cfg.config_name = f"{config_list_path.parent.name}_{list_idx}_{cfg.config_name}"
+                seen_config_names.add(cfg.config_name)
+                all_configs.append(cfg)
 
     num_workers = 1  # max(1, os.cpu_count())
 

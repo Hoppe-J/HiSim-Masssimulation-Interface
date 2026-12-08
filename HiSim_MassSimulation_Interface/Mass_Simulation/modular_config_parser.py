@@ -12,8 +12,8 @@ from dataclasses_json import dataclass_json
 from hisim import log
 from hisim.system_setup_configuration import SystemSetupConfigBase
 
-from Mass_Simulation.building_setup import BuildingSetup
-from Models.Gebaude.generic_building import Generic_Building_Config
+from HiSim_MassSimulation_Interface.Mass_Simulation.building_setup import DistrictSetup
+from HiSim_MassSimulation_Interface.Models.Gebaude.generic_building import Generic_Building_Config
 
 @dataclass_json
 @dataclass
@@ -50,7 +50,7 @@ class ModularConfig(SystemSetupConfigBase):
     config_name: Optional[str] = None
     simulation_setup: Optional[SimulationSetup] = None
     buildings_setup: Optional[Dict[str, Generic_Building_Config]] = None
-    district_setup: Optional[BuildingSetup] = None
+    district_setup: Optional[DistrictSetup] = None
 
     @classmethod
     def get_default_config_for_district(cls):
@@ -58,7 +58,7 @@ class ModularConfig(SystemSetupConfigBase):
         config_name = "Config_1"
         simulation_setup = SimulationSetup()
         buildings_setup = Generic_Building_Config.get_default_generic_building_config()
-        district_setup = BuildingSetup.get_default()
+        district_setup = DistrictSetup.get_default()
 
         district_config = ModularConfig(
             config_name=config_name,
