@@ -1108,15 +1108,15 @@ class Generic_Building(cp.Component):
         charging_station_set = getattr(ChargingStationSets, charging_station_set_name, None)  #
 
         if household is None:
-            raise KeyError("Ungültiger Wert in Eingabeexcel Loadprofile für household")
+            raise KeyError(f"Ungültiger Wert in Eingabe Loadprofile für household: {household}")
         if energy_intensity is None:
-            raise KeyError("Ungültiger Wert in Eingabeexcel Loadprofile für energy_intensity")
+            raise KeyError(f"Ungültiger Wert in Eingabe Loadprofile für energy_intensity: {energy_intensity}")
         if travel_route_set is None:
-            raise KeyError("Ungültiger Wert in Eingabeexcel Loadprofile für loadprofile_travel_route_set_utsp")
+            raise KeyError(f"Ungültiger Wert in Eingabe Loadprofile für loadprofile_travel_route_set_utsp: {travel_route_set}")
         if transportation_device_set is None:
-            raise KeyError("Ungültiger Wert in Eingabeexcel Loadprofile für transportation_device_set")
+            raise KeyError(f"Ungültiger Wert in Eingabe Loadprofile für transportation_device_set: {transportation_device_set}")
         if charging_station_set is None:
-            raise KeyError("Ungültiger Wert in Eingabeexcel Loadprofile für charging_station_set")
+            raise KeyError(f"Ungültiger Wert in Eingabe Loadprofile für charging_station_set: {charging_station_set}")
 
         predefined_load_profile_name = None
         loadprofile_predefined_loadprofile_filepaths = None
